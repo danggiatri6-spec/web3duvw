@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { WorldScene } from "./WorldScene";
 import type { WorldCanvasProps } from "./types";
@@ -9,8 +9,8 @@ export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } f
 export type { ModelAssetProps, ModelAssetBoundaryProps, ModelLoadingIndicatorProps } from "./loaders";
 
 /**
- * Reusable WORLD scene surface.
- * Host applications own surrounding UI and selection state.
+ * Reusable WORLD scene surface. Additional children share the same renderer,
+ * camera, lights and controls, so external assets can be composed in-world.
  */
 export function WorldCanvas({
   background = "#111916",
@@ -18,6 +18,7 @@ export function WorldCanvas({
   dpr = [1, 1.5],
   environment = true,
   onObjectSelect,
+  children,
 }: WorldCanvasProps) {
   return (
     <Canvas
@@ -32,6 +33,7 @@ export function WorldCanvas({
           background={background}
           onObjectSelect={onObjectSelect}
         />
+        {children}
       </Suspense>
     </Canvas>
   );

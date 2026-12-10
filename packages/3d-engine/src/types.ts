@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type WorldObjectId = "core" | "portal" | "satellite";
 
 export interface WorldObjectSelection {
@@ -12,8 +14,10 @@ export interface WorldCanvasProps {
   controls?: boolean;
   /** Pixel ratio range. Keep the upper bound conservative for GPU memory. */
   dpr?: [number, number];
-  /** Called when a scene object is selected. */
+  /** Called when a built-in scene object is selected. */
   onObjectSelect?: (selection: WorldObjectSelection) => void;
   /** Show the decorative star field and floor grid. */
   environment?: boolean;
+  /** Additional R3F objects rendered inside the same Canvas and camera. */
+  children?: ReactNode;
 }

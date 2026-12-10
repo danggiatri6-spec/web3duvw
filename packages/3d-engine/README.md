@@ -11,7 +11,32 @@ import { WorldCanvas } from "@world/3d-engine";
   controls
   environment
   onObjectSelect={({ id, label }) => console.log(id, label)}
-/>
+/>;
+```
+
+## Composing custom scene objects
+
+`WorldCanvas` accepts React Three Fiber children. They render inside the same
+Canvas, camera, lighting and orbit-control context as the built-in WORLD scene.
+This is the preferred integration point for creator assets and avatars; do not
+nest a second Canvas unless an isolated renderer is intentional.
+
+```tsx
+import { WorldCanvas, ModelAssetBoundary } from "@world/3d-engine";
+
+const avatarUrl = "https://your-cdn.example.com/assets/avatar.glb";
+
+function WorldPreview() {
+  return (
+    <WorldCanvas environment>
+      <ModelAssetBoundary
+        url={avatarUrl}
+        position={[0, -1, 1.4]}
+        scale={0.8}
+      />
+    </WorldCanvas>
+  );
+}
 ```
 
 ## Loading external 3D assets
@@ -22,25 +47,21 @@ error boundaries. For a ready-made loading and recovery experience, use
 The retry action clears the failed URL from drei's GLTF cache before remounting.
 
 ```tsx
-import { Canvas } from "@react-three/fiber";
-import {
-  ModelAssetBoundary,
-  preloadModel,
-} from "@world/3d-engine";
+import { ModelAssetBoundary, preloadModel } from "@world/3d-engine";
 
 const assetUrl = "https://your-cdn.example.com/assets/scene.glb";
 preloadModel(assetUrl);
 
 function AssetPreview() {
   return (
-    <Canvas>
+    <WorldCanvas>
       <ModelAssetBoundary
         url={assetUrl}
         position={[0, -1, 0]}
         scale={1.2}
         onLoaded={(model) => console.info("Loaded model", model.name)}
       />
-    </Canvas>
+    </WorldCanvas>
   );
 }
 ```
@@ -60,8 +81,10 @@ function AssetPreview() {
 
 - Drag to orbit around the scene.
 - Scroll/pinch to zoom within a bounded camera distance.
-- Click a scene object to select it.
+- Click a built-in scene object to select it.
 - Selection is reported through `onObjectSelect`; UI state stays outside the renderer.
+- Custom children share the scene renderer; their own interaction handlers remain
+  the responsibility of the composing feature.
 
 ## Performance defaults
 
