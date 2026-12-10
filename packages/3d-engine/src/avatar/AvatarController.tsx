@@ -15,6 +15,7 @@ export interface ControlledAvatarProps extends AvatarControllerProps {
   cameraFollow?: boolean;
   cameraOffset?: [number, number, number];
   cameraSmoothing?: number;
+  maxFrameDelta?: number;
   movementBounds?: AvatarMovementBounds;
 }
 
@@ -30,6 +31,7 @@ export function AvatarController({
   cameraFollow = false,
   cameraOffset = [0, 3.5, 6],
   cameraSmoothing = 7,
+  maxFrameDelta = 0.05,
   movementBounds,
   onRigReady,
   onAnimationChange,
@@ -69,8 +71,10 @@ export function AvatarController({
     };
   }, [enabled, handleKeyDown, handleKeyUp]);
 
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
     if (!root.current) return;
+    // Avoid large movement jumps after a suspended/background tab resumes.
+    const delta = Math.min(Math.max(rawDelta, 0), Math.max(maxFrameDelta, 0.001));
     const pressed = keys.current;
     if (enabled) {
       const x = Number(pressed.has("d") || pressed.has("arrowright")) - Number(pressed.has("a") || pressed.has("arrowleft"));
