@@ -19,7 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
       - name: Install workspace
         run: pnpm install --no-frozen-lockfile
       - name: Typecheck workspace
@@ -27,4 +26,4 @@ jobs:
       - name: Build workspace
         run: pnpm build
       - name: Test API access rules
-        run: pnpm --filter @world/api test
+        run: pnpm test
