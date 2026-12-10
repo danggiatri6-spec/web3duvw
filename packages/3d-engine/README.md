@@ -14,6 +14,48 @@ import { WorldCanvas } from "@world/3d-engine";
 />
 ```
 
+## Loading external 3D assets
+
+Use `ModelAsset` for remote GLTF/GLB files. It is Suspense-aware, so place it
+inside a React `Suspense` boundary. The optional progress indicator reads the
+shared loading state from drei.
+
+```tsx
+import { Suspense } from "react";
+import {
+  ModelAsset,
+  ModelLoadingIndicator,
+  preloadModel,
+} from "@world/3d-engine";
+
+const assetUrl = "https://your-cdn.example.com/assets/scene.glb";
+preloadModel(assetUrl);
+
+function AssetPreview() {
+  return (
+    <Canvas>
+      <Suspense fallback={<ModelLoadingIndicator />}>
+        <ModelAsset
+          url={assetUrl}
+          position={[0, -1, 0]}
+          scale={1.2}
+          onLoaded={(model) => console.info("Loaded model", model.name)}
+        />
+      </Suspense>
+    </Canvas>
+  );
+}
+```
+
+- Supports GLTF and GLB URLs handled by drei's `useGLTF`.
+- Each mounted instance clones the cached scene graph, allowing an asset URL
+  to be reused in multiple places.
+- Use `preloadModel(url)` to warm the loader cache before a scene is shown.
+- Loading errors are thrown by `useGLTF`; provide a host-level React error
+  boundary for a recovery UI. The loader does not silently swallow failures.
+- The progress indicator reflects drei's shared loader progress, not only one
+  model instance. Provide a fallback of your choice if you prefer custom UI.
+
 ## Interaction contract
 
 - Drag to orbit around the scene.
