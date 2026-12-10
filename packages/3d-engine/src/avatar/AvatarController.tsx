@@ -44,6 +44,8 @@ export function AvatarController({
   const cameraTarget = useRef(new Vector3());
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName))) return;
     const key = event.key.toLowerCase();
     if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key)) {
       keys.current.add(key);
