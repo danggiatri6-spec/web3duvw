@@ -27,6 +27,7 @@ export default function App() {
   const [selectedSpace, setSelectedSpace] = useState<SpaceCard | null>(null);
   const [worldDetail, setWorldDetail] = useState<WorldDetail | null>(null);
   const [detailState, setDetailState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
+  const [previewExpanded, setPreviewExpanded] = useState(false);
 
   useEffect(() => {
     if (!apiBase) return;
@@ -131,12 +132,13 @@ export default function App() {
         <section className="world-detail" aria-labelledby="world-detail-title" aria-busy={detailState === "loading"}>
           <div className="section-heading">
             <div><p className="eyebrow">WORLD / DETAIL</p><h2 id="world-detail-title">{selectedSpace.title}</h2></div>
-            <button type="button" className="filter" onClick={() => setSelectedSpace(null)}>Close detail ×</button>
+            <div className="detail-actions"><button type="button" className="filter" onClick={() => setPreviewExpanded(false)}>Reset preview</button><button type="button" className="filter" onClick={() => setSelectedSpace(null)}>Close detail ×</button></div>
           </div>
           <div className="world-detail-layout">
-            <div className="world-detail-preview"><WorldCanvas /><span>3D SCENE PREVIEW · WORLD ASSET VIEWER NOT CONNECTED</span></div>
+            <div className={previewExpanded ? "world-detail-preview is-expanded" : "world-detail-preview"}><WorldCanvas /><span>3D SCENE PREVIEW · WORLD ASSET VIEWER NOT CONNECTED</span></div>
             <div className="world-detail-copy">
               <p>{worldDetail?.description ?? selectedSpace.description ?? "No description provided."}</p>
+              <button type="button" className="primary preview-entry" onClick={() => setPreviewExpanded((expanded) => !expanded)} aria-pressed={previewExpanded}>{previewExpanded ? "Exit expanded preview" : "Enter expanded preview"} <span>↗</span></button>
               <dl><div><dt>Status</dt><dd>{worldDetail?.status ?? selectedSpace.status}</dd></div><div><dt>Visibility</dt><dd>{worldDetail?.visibility ?? selectedSpace.visibility}</dd></div><div><dt>Creator</dt><dd>{worldDetail?.creatorId ?? "Creator profile unavailable"}</dd></div></dl>
               {detailState === "loading" && <p role="status">Loading world details…</p>}
               {detailState === "error" && <p role="status">Could not retrieve additional world details. Showing catalogue information.</p>}
