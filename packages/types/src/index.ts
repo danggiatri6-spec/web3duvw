@@ -104,3 +104,20 @@ export interface CreatorModerationEvent {
   note?: string;
   createdAt: string;
 }
+
+/** Client request for a server-authorized, single-object upload. */
+export interface CreateAssetUploadIntentRequest {
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  kind: CreatorAssetKind;
+  checksumSha256?: string;
+}
+
+/** Short-lived grant returned only after server-side authentication and policy checks. */
+export interface AssetUploadGrant {
+  assetId: EntityId;
+  uploadUrl: string;
+  expiresAt: string;
+  requiredHeaders: Record<string, string>;
+}
