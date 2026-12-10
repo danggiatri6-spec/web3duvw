@@ -1,8 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import type { CreateWorldInput, WorldRecord, WorldVisibility } from "./worlds.types";
-
-const VISIBILITIES: WorldVisibility[] = ["private", "unlisted", "public"];
+import type { CreateWorldDto } from "./create-world.dto";
+import type { WorldRecord, WorldVisibility } from "./worlds.types";
 
 @Injectable()
 export class WorldsService {
@@ -19,26 +18,14 @@ export class WorldsService {
     return world;
   }
 
-  create(input: CreateWorldInput) {
-    const title = input.title?.trim();
-    const creatorId = input.creatorId?.trim();
-    if (!title || title.length > 100) {
-      throw new BadRequestException("title is required and must be at most 100 characters");
-    }
-    if (!creatorId || creatorId.length > 80) {
-      throw new BadRequestException("creatorId is required and must be at most 80 characters");
-    }
-    const visibility = input.visibility ?? "private";
-    if (!VISIBILITIES.includes(visibility)) {
-      throw new BadRequestException("visibility must be private, unlisted, or public");
-    }
+  create(input: CreateWorldDto) {
     const now = new Date().toISOString();
     const world: WorldRecord = {
       id: randomUUID(),
-      creatorId,
-      title,
-      description: input.description?.trim().slice(0, 2000),
-      visibility,
+      creatorId: input.creatorId.trim(),
+      title: input.title.trim(),
+      description: input.description?.trim(),
+      visibility: input.visibility ?? "private",
       status: "draft",
       createdAt: now,
       updatedAt: now,

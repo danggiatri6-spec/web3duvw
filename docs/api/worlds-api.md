@@ -19,8 +19,10 @@ Example request:
 }
 ```
 
-The first implementation uses an in-memory store and is for local integration
-only. Data is lost when the API process restarts and is not shared across
-instances. Authentication, authorization, persistent storage, rate limiting,
-and DTO validation pipes must be added before public write access. The service
-performs basic field validation but does not establish creator ownership.
+The API enables Nest's global validation pipe with whitelist and rejection of
+unknown fields. The create DTO validates title, creator ID, description and
+visibility. The first implementation still uses an in-memory store: data is
+lost on process restart and is not shared across instances. Authentication,
+authorization, ownership checks, persistent storage, rate limiting and audit
+logging must be added before public write access. The creatorId is currently
+caller-supplied and is not an authenticated identity.
