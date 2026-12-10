@@ -25,3 +25,52 @@ export interface CursorPage<T> {
   data: T[];
   nextCursor: string | null;
 }
+
+export type CreatorAccountStatus = "pending" | "active" | "restricted" | "suspended";
+export type CreatorVerificationStatus = "not_started" | "pending" | "verified" | "rejected";
+
+export interface CreatorProfile {
+  id: EntityId;
+  handle: string;
+  displayName: string;
+  bio?: string;
+  avatarUrl?: string;
+  bannerUrl?: string;
+  websiteUrl?: string;
+  accountStatus: CreatorAccountStatus;
+  verificationStatus: CreatorVerificationStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreatorAssetKind = "model" | "texture" | "audio" | "image";
+export type CreatorAssetStatus = "upload_pending" | "processing" | "ready" | "rejected";
+
+export interface CreatorAsset {
+  id: EntityId;
+  creatorId: EntityId;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  kind: CreatorAssetKind;
+  status: CreatorAssetStatus;
+  storageKey?: string;
+  createdAt: string;
+}
+
+export type ListingStatus = "draft" | "in_review" | "published" | "rejected" | "archived";
+
+export interface WorldListing {
+  id: EntityId;
+  worldId: EntityId;
+  creatorId: EntityId;
+  title: string;
+  summary: string;
+  category: string;
+  tags: string[];
+  visibility: WorldVisibility;
+  status: ListingStatus;
+  moderationNote?: string;
+  publishedAt?: string;
+  updatedAt: string;
+}
