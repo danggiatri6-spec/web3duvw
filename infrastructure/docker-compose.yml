@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: world
+      POSTGRES_USER: world
+      POSTGRES_PASSWORD: world_local_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - world-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U world -d world"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  world-postgres:
