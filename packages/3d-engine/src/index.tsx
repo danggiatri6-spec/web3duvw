@@ -4,6 +4,8 @@ import { WorldScene } from "./WorldScene";
 import type { WorldCanvasProps } from "./types";
 
 export type { WorldCanvasProps, WorldObjectId, WorldObjectSelection } from "./types";
+export { ProximityTrigger } from "./interaction/ProximityTrigger";
+export type { ProximityTriggerProps } from "./interaction/ProximityTrigger";
 export { WorldScene } from "./WorldScene";
 export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } from "./loaders";
 export type { ModelAssetProps, ModelAssetBoundaryProps, ModelLoadingIndicatorProps } from "./loaders";
