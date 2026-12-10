@@ -1,10 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { WorldCanvas } from "@world/3d-engine";
+import type { WorldSummary } from "@world/types";
 
-const spaces = [
-  { name: "Creator Plaza", category: "Community", status: "Coming soon", description: "A shared meeting place for the WORLD community." },
-  { name: "Digital Atelier", category: "Showcase", status: "Coming soon", description: "A studio for original digital experiences." },
-  { name: "World Gallery", category: "Discovery", status: "Coming soon", description: "A curated collection of creator-built spaces." },
+type SpaceCard = Pick<WorldSummary, "id" | "title" | "description" | "visibility" | "status"> & { category: string };
+
+const demoSpaces: SpaceCard[] = [
+  { id: "demo-creator-plaza", title: "Creator Plaza", category: "Community", status: "draft", visibility: "public", description: "A shared meeting place for the WORLD community." },
+  { id: "demo-digital-atelier", title: "Digital Atelier", category: "Showcase", status: "draft", visibility: "public", description: "A studio for original digital experiences." },
+  { id: "demo-world-gallery", title: "World Gallery", category: "Discovery", status: "draft", visibility: "public", description: "A curated collection of creator-built spaces." },
 ];
 
 const creators = [
@@ -13,26 +16,52 @@ const creators = [
   { name: "Mira Works", handle: "@miraworks", focus: "Digital art", initials: "MW" },
 ];
 
+const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+
 export default function App() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [spaces, setSpaces] = useState<SpaceCard[]>(demoSpaces);
+  const [apiState, setApiState] = useState<"demo" | "loading" | "connected" | "error">(apiBase ? "loading" : "demo");
+
+  useEffect(() => {
+    if (!apiBase) return;
+    const controller = new AbortController();
+    fetch(`${apiBase.replace(/\/$/, "")}/api/v1/worlds?visibility=public`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`World API returned ${response.status}`);
+        return response.json() as Promise<{ data: WorldSummary[] }>;
+      })
+      .then((payload) => {
+        setSpaces(payload.data.map((world) => ({
+          id: world.id,
+          title: world.title,
+          description: world.description,
+          visibility: world.visibility,
+          status: world.status,
+          category: "Community",
+        })));
+        setApiState("connected");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setApiState("error");
+      });
+    return () => controller.abort();
+  }, []);
+
   const filteredSpaces = useMemo(() => spaces.filter((space) => {
-    const matchesQuery = `${space.name} ${space.description}`.toLowerCase().includes(query.toLowerCase());
+    const matchesQuery = `${space.title} ${space.description ?? ""}`.toLowerCase().includes(query.toLowerCase());
     return matchesQuery && (category === "All" || space.category === category);
-  }), [query, category]);
+  }), [spaces, query, category]);
 
   return (
     <main className="shell">
       <header className="topbar">
         <a className="brand" href="/" aria-label="WORLD home">WORLD<span>.</span></a>
-        <nav aria-label="Main navigation">
-          <a href="#discover">Discover</a>
-          <a href="#creators">Creators</a>
-          <a href="#about">About</a>
-        </nav>
+        <nav aria-label="Main navigation"><a href="#discover">Discover</a><a href="#creators">Creators</a><a href="#about">About</a></nav>
         <a className="connect" href="#creator-studio">Creator access</a>
       </header>
-
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">A universe built by creators</p>
@@ -45,48 +74,36 @@ export default function App() {
           <div className="scene-label"><span className="live-dot" /> 3D PREVIEW <small>WORLD / 001</small></div>
         </div>
       </section>
-
       <section className="discover" id="discover">
         <div className="section-heading">
           <div><p className="eyebrow">THE UNIVERSE</p><h2>Places to explore</h2></div>
-          <span className="muted">A first look at what’s coming</span>
+          <span className="muted">{apiState === "connected" ? "Live world catalogue" : apiState === "loading" ? "Connecting to WORLD API…" : apiState === "error" ? "API unavailable" : "Preview catalogue"}</span>
         </div>
         <div className="discovery-tools">
           <label className="search-label" htmlFor="space-search">Search spaces</label>
           <input id="space-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name or description" />
           <div className="filters" aria-label="Filter by category">
-            {["All", "Community", "Showcase", "Discovery"].map((item) => (
-              <button type="button" key={item} className={category === item ? "filter active" : "filter"} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>
-            ))}
+            {["All", "Community", "Showcase", "Discovery"].map((item) => <button type="button" key={item} className={category === item ? "filter active" : "filter"} onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>)}
           </div>
         </div>
+        {apiState === "error" && <p className="api-notice" role="status">Could not load live worlds. Check VITE_API_BASE_URL and the API service.</p>}
         <div className="space-grid">
           {filteredSpaces.map((space, index) => (
-            <article className="space-card" key={space.name}>
-              <div className={`card-art art-${spaces.indexOf(space) + 1}`}><span>0{spaces.indexOf(space) + 1}</span></div>
-              <div className="card-meta"><div><h3>{space.name}</h3><p>{space.category}</p></div><span className="coming">{space.status}</span></div>
+            <article className="space-card" key={space.id}>
+              <div className={`card-art art-${index % 3 + 1}`}><span>{String(index + 1).padStart(2, "0")}</span></div>
+              <div className="card-meta"><div><h3>{space.title}</h3><p>{space.category}</p></div><span className="coming">{space.status}</span></div>
               <p className="card-description">{space.description}</p>
             </article>
           ))}
-          {filteredSpaces.length === 0 && <p className="empty-state">No spaces match this search yet.</p>}
+          {filteredSpaces.length === 0 && <p className="empty-state">No public worlds match this search yet.</p>}
         </div>
       </section>
-
       <section className="creator-section" id="creators">
-        <div className="section-heading">
-          <div><p className="eyebrow">THE PEOPLE BEHIND THE WORLDS</p><h2>Meet the creators</h2></div>
-          <span className="muted">Creator profiles are coming soon</span>
-        </div>
+        <div className="section-heading"><div><p className="eyebrow">THE PEOPLE BEHIND THE WORLDS</p><h2>Meet the creators</h2></div><span className="muted">Creator profiles are coming soon</span></div>
         <div className="creator-grid">
-          {creators.map((creator) => (
-            <article className="creator-card" key={creator.handle}>
-              <div className="creator-avatar" aria-hidden="true">{creator.initials}</div>
-              <div><h3>{creator.name}</h3><p>{creator.handle}</p><span>{creator.focus}</span></div>
-            </article>
-          ))}
+          {creators.map((creator) => <article className="creator-card" key={creator.handle}><div className="creator-avatar" aria-hidden="true">{creator.initials}</div><div><h3>{creator.name}</h3><p>{creator.handle}</p><span>{creator.focus}</span></div></article>)}
         </div>
       </section>
-
       <section className="creator-cta" id="creator-studio">
         <div><p className="eyebrow">MAKE SOMETHING THAT LASTS</p><h2>Your world starts here.</h2><p>Build a space, share your perspective, and bring your community together.</p></div>
         <button className="primary creator-waitlist" type="button" disabled>Creator waitlist opening soon</button>
