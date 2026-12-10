@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Float, OrbitControls, Stars, Torus } from "@react-three/drei";
+import { Float, OrbitControls, Stars } from "@react-three/drei";
 import type { WorldObjectId, WorldObjectSelection } from "./types";
 import { InteractiveOrb } from "./components/InteractiveOrb";
 
 interface WorldSceneProps {
   controls: boolean;
   environment: boolean;
+  background: string;
   onObjectSelect?: (selection: WorldObjectSelection) => void;
 }
 
@@ -15,7 +16,7 @@ const labels: Record<WorldObjectId, string> = {
   satellite: "Satellite",
 };
 
-export function WorldScene({ controls, environment, onObjectSelect }: WorldSceneProps) {
+export function WorldScene({ controls, environment, background, onObjectSelect }: WorldSceneProps) {
   const [selected, setSelected] = useState<WorldObjectId | null>(null);
 
   function select(id: WorldObjectId) {
@@ -25,7 +26,7 @@ export function WorldScene({ controls, environment, onObjectSelect }: WorldScene
 
   return (
     <>
-      <color attach="background" args={["#111916"]} />
+      <color attach="background" args={[background]} />
       <fog attach="fog" args={["#111916", 8, 22]} />
       <ambientLight intensity={0.65} />
       <directionalLight position={[4, 6, 5]} intensity={2.1} />
@@ -40,9 +41,10 @@ export function WorldScene({ controls, environment, onObjectSelect }: WorldScene
       )}
 
       <Float speed={0.55} rotationIntensity={0.08} floatIntensity={0.12}>
-        <Torus args={[1.72, 0.012, 12, 120]} rotation={[Math.PI / 2.6, 0.15, 0]}>
+        <mesh rotation={[Math.PI / 2.6, 0.15, 0]}>
+          <torusGeometry args={[1.72, 0.012, 12, 120]} />
           <meshStandardMaterial color="#b8f36b" transparent opacity={selected === "core" ? 0.8 : 0.35} />
-        </Torus>
+        </mesh>
       </Float>
 
       <InteractiveOrb id="core" color="#b8f36b" position={[0, 0, 0]} scale={0.92} distort={0.3} onSelect={select} />
