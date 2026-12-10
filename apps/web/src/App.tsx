@@ -117,7 +117,7 @@ export default function App() {
         {apiState === "error" && <p className="api-notice" role="status">Could not load live worlds. Check VITE_API_BASE_URL and the API service.</p>}
         <div className="space-grid" aria-live="polite">
           {filteredSpaces.map((space, index) => (
-            <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`} aria-haspopup="region">
+            <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`}>
               <div className={`card-art art-${index % 3 + 1}`}><span>{String(index + 1).padStart(2, "0")}</span></div>
               <div className="card-meta"><div><h3>{space.title}</h3><p>{space.category}</p></div><span className="coming">{space.status}</span></div>
               <p className="card-description">{space.description}</p>
