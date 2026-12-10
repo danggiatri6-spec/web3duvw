@@ -102,7 +102,7 @@ export default function App() {
           <div className="scene-label"><span className="live-dot" /> 3D PREVIEW <small>WORLD / 001</small></div>
         </div>
       </section>
-      <section className="discover" id="discover">
+      <section className="discover" id="discover" aria-busy={apiState === "loading"}>
         <div className="section-heading">
           <div><p className="eyebrow">THE UNIVERSE</p><h2>Places to explore</h2></div>
           <span className="muted">{apiState === "connected" ? "Live world catalogue" : apiState === "loading" ? "Connecting to WORLD API…" : apiState === "error" ? "API unavailable" : "Preview catalogue"}</span>
@@ -115,9 +115,9 @@ export default function App() {
           </div>
         </div>
         {apiState === "error" && <p className="api-notice" role="status">Could not load live worlds. Check VITE_API_BASE_URL and the API service.</p>}
-        <div className="space-grid">
+        <div className="space-grid" aria-live="polite">
           {filteredSpaces.map((space, index) => (
-            <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`}>
+            <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`} aria-haspopup="region">
               <div className={`card-art art-${index % 3 + 1}`}><span>{String(index + 1).padStart(2, "0")}</span></div>
               <div className="card-meta"><div><h3>{space.title}</h3><p>{space.category}</p></div><span className="coming">{space.status}</span></div>
               <p className="card-description">{space.description}</p>
@@ -127,7 +127,7 @@ export default function App() {
         </div>
       </section>
       {selectedSpace && (
-        <section className="world-detail" aria-labelledby="world-detail-title">
+        <section className="world-detail" aria-labelledby="world-detail-title" aria-busy={detailState === "loading"}>
           <div className="section-heading">
             <div><p className="eyebrow">WORLD / DETAIL</p><h2 id="world-detail-title">{selectedSpace.title}</h2></div>
             <button type="button" className="filter" onClick={() => setSelectedSpace(null)}>Close detail ×</button>
