@@ -3,6 +3,7 @@ import { WorldCanvas } from "@world/3d-engine";
 import type { WorldSummary } from "@world/types";
 
 type SpaceCard = Pick<WorldSummary, "id" | "title" | "description" | "visibility" | "status"> & { category: string };
+type WorldDetail = WorldSummary & { createdAt?: string };
 
 const demoSpaces: SpaceCard[] = [
   { id: "demo-creator-plaza", title: "Creator Plaza", category: "Community", status: "draft", visibility: "public", description: "A shared meeting place for the WORLD community." },
@@ -23,6 +24,9 @@ export default function App() {
   const [category, setCategory] = useState("All");
   const [spaces, setSpaces] = useState<SpaceCard[]>(demoSpaces);
   const [apiState, setApiState] = useState<"demo" | "loading" | "connected" | "error">(apiBase ? "loading" : "demo");
+  const [selectedSpace, setSelectedSpace] = useState<SpaceCard | null>(null);
+  const [worldDetail, setWorldDetail] = useState<WorldDetail | null>(null);
+  const [detailState, setDetailState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
 
   useEffect(() => {
     if (!apiBase) return;
@@ -50,6 +54,30 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!selectedSpace || !apiBase || selectedSpace.id.startsWith("demo-")) {
+      setWorldDetail(null);
+      setDetailState("idle");
+      return;
+    }
+    const controller = new AbortController();
+    setDetailState("loading");
+    fetch(`${apiBase.replace(/\/$/, "")}/api/v1/worlds/${encodeURIComponent(selectedSpace.id)}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`World detail returned ${response.status}`);
+        return response.json() as Promise<WorldDetail>;
+      })
+      .then((detail) => {
+        setWorldDetail(detail);
+        setDetailState("loaded");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setDetailState("error");
+      });
+    return () => controller.abort();
+  }, [selectedSpace]);
+
   const filteredSpaces = useMemo(() => spaces.filter((space) => {
     const matchesQuery = `${space.title} ${space.description ?? ""}`.toLowerCase().includes(query.toLowerCase());
     return matchesQuery && (category === "All" || space.category === category);
@@ -60,7 +88,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="/" aria-label="WORLD home">WORLD<span>.</span></a>
         <nav aria-label="Main navigation"><a href="#discover">Discover</a><a href="#creators">Creators</a><a href="#about">About</a></nav>
-        <a className="connect" href="#creator-studio">Creator access</a>
+        <a className="connect" href="/creator">Creator access</a>
       </header>
       <section className="hero">
         <div className="hero-copy">
@@ -89,15 +117,34 @@ export default function App() {
         {apiState === "error" && <p className="api-notice" role="status">Could not load live worlds. Check VITE_API_BASE_URL and the API service.</p>}
         <div className="space-grid">
           {filteredSpaces.map((space, index) => (
-            <article className="space-card" key={space.id}>
+            <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`}>
               <div className={`card-art art-${index % 3 + 1}`}><span>{String(index + 1).padStart(2, "0")}</span></div>
               <div className="card-meta"><div><h3>{space.title}</h3><p>{space.category}</p></div><span className="coming">{space.status}</span></div>
               <p className="card-description">{space.description}</p>
-            </article>
+            </button>
           ))}
           {filteredSpaces.length === 0 && <p className="empty-state">No public worlds match this search yet.</p>}
         </div>
       </section>
+      {selectedSpace && (
+        <section className="world-detail" aria-labelledby="world-detail-title">
+          <div className="section-heading">
+            <div><p className="eyebrow">WORLD / DETAIL</p><h2 id="world-detail-title">{selectedSpace.title}</h2></div>
+            <button type="button" className="filter" onClick={() => setSelectedSpace(null)}>Close detail ×</button>
+          </div>
+          <div className="world-detail-layout">
+            <div className="world-detail-preview"><WorldCanvas /><span>3D SCENE PREVIEW · WORLD ASSET VIEWER NOT CONNECTED</span></div>
+            <div className="world-detail-copy">
+              <p>{worldDetail?.description ?? selectedSpace.description ?? "No description provided."}</p>
+              <dl><div><dt>Status</dt><dd>{worldDetail?.status ?? selectedSpace.status}</dd></div><div><dt>Visibility</dt><dd>{worldDetail?.visibility ?? selectedSpace.visibility}</dd></div><div><dt>Creator</dt><dd>{worldDetail?.creatorId ?? "Creator profile unavailable"}</dd></div></dl>
+              {detailState === "loading" && <p role="status">Loading world details…</p>}
+              {detailState === "error" && <p role="status">Could not retrieve additional world details. Showing catalogue information.</p>}
+              {detailState === "loaded" && <p role="status">World details loaded from the API.</p>}
+              {selectedSpace.id.startsWith("demo-") && <p className="muted">This is a preview entry, not a published world.</p>}
+            </div>
+          </div>
+        </section>
+      )}
       <section className="creator-section" id="creators">
         <div className="section-heading"><div><p className="eyebrow">THE PEOPLE BEHIND THE WORLDS</p><h2>Meet the creators</h2></div><span className="muted">Creator profiles are coming soon</span></div>
         <div className="creator-grid">
@@ -106,7 +153,7 @@ export default function App() {
       </section>
       <section className="creator-cta" id="creator-studio">
         <div><p className="eyebrow">MAKE SOMETHING THAT LASTS</p><h2>Your world starts here.</h2><p>Build a space, share your perspective, and bring your community together.</p></div>
-        <button className="primary creator-waitlist" type="button" disabled>Creator waitlist opening soon</button>
+        <a className="primary" href="/creator">Open Creator Studio <span>↗</span></a>
       </section>
       <footer id="about"><span className="brand">WORLD<span>.</span></span><span>Built for imagination.</span></footer>
     </main>
