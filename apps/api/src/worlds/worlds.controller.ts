@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Param, Query } from "@nestjs/common";
+import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query } from "@nestjs/common";
 import { WorldsService } from "./worlds.service";
 
 @Controller("worlds")
@@ -14,7 +14,7 @@ export class WorldsController {
   }
 
   @Get(":id")
-  get(@Param("id") id: string) {
+  get(@Param("id", new ParseUUIDPipe({ version: "4" })) id: string) {
     return this.worlds.get(id);
   }
 }
