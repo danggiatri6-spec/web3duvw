@@ -1,5 +1,5 @@
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
-import { useGLTF } from "@react-three/drei";
+import { Html, useGLTF } from "@react-three/drei";
 import type { ModelAssetProps } from "./ModelAsset";
 import { ModelAsset } from "./ModelAsset";
 import { ModelLoadingIndicator } from "./ModelLoadingIndicator";
@@ -43,7 +43,7 @@ class ModelErrorBoundary extends Component<BoundaryProps, BoundaryState> {
     if (this.state.error) {
       return this.props.fallback
         ? this.props.fallback(this.state.error, this.retry)
-        : null;
+        : <Html center><div role="alert" style={{ padding: "10px 14px", borderRadius: 10, background: "rgba(35, 12, 12, 0.92)", color: "#ffd8d8", font: "12px/1.5 system-ui, sans-serif", textAlign: "center" }}><div>3D asset failed to load</div><button type="button" onClick={this.retry} style={{ marginTop: 8, cursor: "pointer" }}>Retry</button></div></Html>;
     }
 
     return <group key={this.state.attempt}>{this.props.children}</group>;
