@@ -1,2 +1,3 @@
 export { Avatar, preloadAvatar } from "./Avatar";
-export type { AvatarAnimationChange, AvatarAnimationState, AvatarProps, AvatarRigInfo } from "./types";
+export { AvatarController } from "./AvatarController";
+export type { AvatarAnimationChange, AvatarAnimationState, AvatarControllerProps, AvatarProps, AvatarRigInfo } from "./types";

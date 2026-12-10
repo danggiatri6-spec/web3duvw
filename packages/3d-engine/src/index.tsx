@@ -9,8 +9,8 @@ export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } f
 export type { ModelAssetProps, ModelAssetBoundaryProps, ModelLoadingIndicatorProps } from "./loaders";
 export { SceneGraph } from "./scene-graph";
 export type { SceneGraphNode, SceneGraphProps, SceneNodeSelection, SceneScale, SceneTransform } from "./scene-graph";
-export { Avatar, preloadAvatar } from "./avatar";
-export type { AvatarAnimationChange, AvatarAnimationState, AvatarProps, AvatarRigInfo } from "./avatar";
+export { Avatar, AvatarController, preloadAvatar } from "./avatar";
+export type { AvatarAnimationChange, AvatarAnimationState, AvatarControllerProps, AvatarProps, AvatarRigInfo } from "./avatar";
 
 export function WorldCanvas({
   background = "#111916",

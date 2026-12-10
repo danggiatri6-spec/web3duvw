@@ -1,57 +1,34 @@
 # WORLD 3D Engine
 
-A reusable React Three Fiber scene runtime.
+Reusable React Three Fiber scene runtime for desktop-first WORLD spaces.
 
-## Public API
+## Avatar runtime and controls
 
 ```tsx
-import { WorldCanvas, Avatar } from "@world/3d-engine";
+import { WorldCanvas, AvatarController } from "@world/3d-engine";
 
 <WorldCanvas>
-  <Avatar url="/assets/avatar.glb" animationState="idle" />
+  <AvatarController url="/assets/character.glb" />
 </WorldCanvas>;
 ```
 
-## Avatar runtime
+WASD or arrow keys move the avatar; Shift selects the run state. Movement is
+frame-delta based and normalized diagonally. The controller listens only while
+enabled and clears pressed keys on blur/unmount. It is a lightweight kinematic
+controller, not a collision or physics system. Movement bounds, camera-relative
+input, touch controls and network synchronization are future work.
 
-`Avatar` loads a GLTF/GLB character, clones its skinned scene for safe reuse,
-reports discovered bone and animation names, and plays a matching animation
-when one exists. The built-in state aliases are:
-
-- `idle`: idle, stand, standing
-- `walk`: walk, walking
-- `run`: run, running, jog
-
-Missing clips are reported as `activeClip: null`; the component does not
-pretend an animation played. Use `onRigReady` to discover bones for future
-equipment sockets and `onAnimationChange` to synchronize UI state.
-
-```tsx
-<WorldCanvas>
-  <Avatar
-    url="/assets/character.glb"
-    animationState="walk"
-    position={[0, 0, 0]}
-    onRigReady={({ boneNames, animationClips }) =>
-      console.info("Rig", boneNames, animationClips)
-    }
-    onAnimationChange={({ requested, activeClip }) =>
-      console.info("Animation", requested, activeClip)
-    }
-  />
-</WorldCanvas>
-```
-
-The first iteration exposes rig metadata only. It does not yet provide
-locomotion physics, retargeting, IK, clothing attachment or a persistent avatar
-editor. Animation clips must be included in the source GLTF/GLB.
+The Avatar component loads a skinned GLTF/GLB model and plays matching named
+clips when available: idle/stand/standing, walk/walking, and run/running/jog.
+Missing clips are reported as `activeClip: null`. `onRigReady` reports bone
+and clip names for future equipment sockets. Animation clips must be embedded
+in the source model.
 
 ## Scene graph and transforms
 
-Use `SceneGraph` to describe named object hierarchies. Each node supports
-local position, Euler rotation (radians), scale, visibility, optional GLTF/GLB
-asset URL and children. Parent transforms are inherited; `visible: false`
-hides a complete subtree. IDs must be stable and unique within a graph.
+Use `SceneGraph` to describe named object hierarchies. Nodes support local
+position, Euler rotation in radians, scale, visibility, optional GLTF/GLB URL
+and children. Parent transforms are inherited. IDs must be stable and unique.
 Child selection stops propagation and reports the nearest owning node.
 
 ## Model assets
@@ -63,6 +40,5 @@ Imported scenes are cloned per mounted instance.
 ## Composition and performance
 
 `WorldCanvas` accepts React Three Fiber children in the same renderer,
-camera and lighting context. The default device pixel ratio is capped at 1.5;
-disable decorative environment where performance requires it. Keep imported
-models compressed and load them progressively.
+camera and lighting context. Default DPR is capped at 1.5. Keep imported models
+compressed and load them progressively.

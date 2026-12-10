@@ -19,3 +19,15 @@ export interface AvatarProps {
   onRigReady?: (rig: AvatarRigInfo) => void;
   onAnimationChange?: (change: AvatarAnimationChange) => void;
 }
+
+export interface AvatarControllerProps {
+  url: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number | [number, number, number];
+  moveSpeed?: number;
+  runMultiplier?: number;
+  enabled?: boolean;
+  onRigReady?: AvatarProps["onRigReady"];
+  onAnimationChange?: AvatarProps["onAnimationChange"];
+}
