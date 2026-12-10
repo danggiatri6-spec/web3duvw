@@ -89,7 +89,7 @@ export default function App() {
 
       <section className="creator-cta" id="creator-studio">
         <div><p className="eyebrow">MAKE SOMETHING THAT LASTS</p><h2>Your world starts here.</h2><p>Build a space, share your perspective, and bring your community together.</p></div>
-        <a className="primary" href="mailto:creators@world.example">Join the creator waitlist <span>↗</span></a>
+        <button className="primary creator-waitlist" type="button" disabled>Creator waitlist opening soon</button>
       </section>
       <footer id="about"><span className="brand">WORLD<span>.</span></span><span>Built for imagination.</span></footer>
     </main>
