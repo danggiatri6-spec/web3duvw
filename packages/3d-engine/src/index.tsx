@@ -7,6 +7,8 @@ export type { WorldCanvasProps, WorldObjectId, WorldObjectSelection } from "./ty
 export { WorldScene } from "./WorldScene";
 export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } from "./loaders";
 export type { ModelAssetProps, ModelAssetBoundaryProps, ModelLoadingIndicatorProps } from "./loaders";
+export { SceneGraph } from "./scene-graph";
+export type { SceneGraphNode, SceneGraphProps, SceneNodeSelection, SceneScale, SceneTransform } from "./scene-graph";
 
 /**
  * Reusable WORLD scene surface. Additional children share the same renderer,
