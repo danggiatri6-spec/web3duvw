@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Vector3, type Object3D } from "three";
+import { Vector3, type Group, type Object3D } from "three";
 
 export interface ProximityTriggerProps {
   target: React.RefObject<Object3D | null>;
@@ -14,7 +14,7 @@ export interface ProximityTriggerProps {
 
 /** Fires once per key press while the target is within range of this trigger. */
 export function ProximityTrigger({ target, radius = 2, enabled = true, interactionKey = "e", onInteract, onAvailabilityChange, children }: ProximityTriggerProps) {
-  const trigger = useRef<Object3D>(null);
+  const trigger = useRef<Group>(null);
   const available = useRef(false);
   const targetPosition = useRef(new Vector3());
   const triggerPosition = useRef(new Vector3());
