@@ -1,31 +1,21 @@
-# Worlds API (initial)
+# Worlds API
 
 All routes are mounted below `/api/v1`.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/worlds` | List worlds; optional `visibility` filter |
-| GET | `/worlds/:id` | Read one world |
+| GET | `/worlds` | List up to 50 published worlds; optional visibility filter |
+| GET | `/worlds/:id` | Read a world by UUID |
 | POST | `/worlds` | Create a draft world |
 
-Example request:
+The API persists world records in PostgreSQL through Prisma. Apply the checked-in
+migration with `pnpm --filter @world/api db:deploy`; generate the client with
+`pnpm --filter @world/api db:generate`. Configure `DATABASE_URL` and
+`WEB_ORIGINS` in the API environment. Local PostgreSQL is defined in
+`infrastructure/docker-compose.yml`.
 
-```json
-{
-  "creatorId": "creator-demo",
-  "title": "My first world",
-  "description": "A small interactive space",
-  "visibility": "private"
-}
-```
-
-The API enables Nest's global validation pipe with whitelist and rejection of
-unknown fields. The create DTO validates title, creator ID, description and
-visibility. CORS origins are configured by the comma-separated `WEB_ORIGINS`
-environment variable; local development defaults to `http://localhost:5173`.
-
-The first implementation still uses an in-memory store: data is lost on process
-restart and is not shared across instances. Authentication, authorization,
-ownership checks, persistent storage, rate limiting and audit logging must be
-added before public write access. The creatorId is currently caller-supplied
-and is not an authenticated identity.
+The create DTO validates title, caller-supplied creator ID, description and
+visibility. This is not yet safe for public writes: creatorId is not bound to
+an authenticated identity, ownership checks and authentication are absent,
+and rate limiting/audit logging still need implementation. Do not expose POST
+to untrusted users until those controls exist.
