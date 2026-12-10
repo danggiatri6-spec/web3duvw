@@ -5,8 +5,8 @@ import type { WorldCanvasProps } from "./types";
 
 export type { WorldCanvasProps, WorldObjectId, WorldObjectSelection } from "./types";
 export { WorldScene } from "./WorldScene";
-export { ModelAsset, preloadModel, ModelLoadingIndicator } from "./loaders";
-export type { ModelAssetProps, ModelLoadingIndicatorProps } from "./loaders";
+export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } from "./loaders";
+export type { ModelAssetProps, ModelAssetBoundaryProps, ModelLoadingIndicatorProps } from "./loaders";
 
 /**
  * Reusable WORLD scene surface.
