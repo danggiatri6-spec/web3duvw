@@ -22,14 +22,12 @@ export function WorldCanvas({
       camera={{ position: [0, 0.2, 5.4], fov: 42, near: 0.1, far: 100 }}
       dpr={dpr}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(background);
-      }}
     >
       <Suspense fallback={null}>
         <WorldScene
           controls={controls}
           environment={environment}
+          background={background}
           onObjectSelect={onObjectSelect}
         />
       </Suspense>
