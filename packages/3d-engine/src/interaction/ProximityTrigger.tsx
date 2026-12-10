@@ -20,7 +20,7 @@ export function ProximityTrigger({ target, radius = 2, enabled = true, interacti
   const triggerPosition = useRef(new Vector3());
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const element = event.target;
+      const element = document.activeElement;
       if (element instanceof HTMLElement && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(element.tagName))) return;
       if (event.key.toLowerCase() !== interactionKey.toLowerCase() || event.repeat) return;
       if (enabled && available.current) onInteract();
