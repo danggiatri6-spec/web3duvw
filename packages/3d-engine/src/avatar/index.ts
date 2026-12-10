@@ -1,0 +1,1 @@
+export { Avatar, preloadAvatar } from "./Avatar";\nexport type { AvatarAnimationChange, AvatarAnimationState, AvatarProps, AvatarRigInfo } from "./types";\n
