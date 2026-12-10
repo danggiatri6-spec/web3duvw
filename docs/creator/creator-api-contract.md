@@ -51,3 +51,16 @@ Before any creator write route is enabled, its pull request must demonstrate all
 - [ ] Rate limits, abuse reporting, retention rules and operational audit logging are documented and tested.
 
 A green typecheck or DTO test alone does not satisfy this checklist. Routes remain disabled until the complete authorization and persistence path is reviewed.
+
+## Upload inspection lifecycle
+
+An upload intent is not a published asset. The expected server-side lifecycle is:
+
+1. Create an intent for the authenticated creator with an allow-listed media type, maximum byte size, expiry and generated object key.
+2. Issue a short-lived, single-purpose upload authorization. Never accept a caller-selected bucket, arbitrary object key or public ACL.
+3. On completion, verify the object exists and its observed size/type matches the intent. Treat client MIME headers as hints only.
+4. Keep the asset quarantined while malware scanning, file signature checks, archive-bomb limits and format-specific parsing run.
+5. Store inspection results as server-generated state. A failed or pending inspection must not be addressable from public catalogue routes.
+6. Only a separately authorized publication workflow may expose a reviewed asset. Preserve inspection and moderation history for audit.
+
+The storage provider, scanner and retention schedule are deployment decisions and must be selected before implementing these routes. Do not substitute a client-side validation result for server inspection.
