@@ -16,14 +16,16 @@ import { WorldCanvas } from "@world/3d-engine";
 
 ## Loading external 3D assets
 
-Use `ModelAsset` for remote GLTF/GLB files. It is Suspense-aware, so place it
-inside a React `Suspense` boundary. The optional progress indicator reads the
-shared loading state from drei.
+Use `ModelAsset` directly when you want to own the surrounding Suspense and
+error boundaries. For a ready-made loading and recovery experience, use
+`ModelAssetBoundary`; it shows progress while loading and a retry UI on failure.
+The retry action clears the failed URL from drei's GLTF cache before remounting.
 
 ```tsx
 import { Suspense } from "react";
 import {
   ModelAsset,
+  ModelAssetBoundary,
   ModelLoadingIndicator,
   preloadModel,
 } from "@world/3d-engine";
@@ -34,14 +36,12 @@ preloadModel(assetUrl);
 function AssetPreview() {
   return (
     <Canvas>
-      <Suspense fallback={<ModelLoadingIndicator />}>
-        <ModelAsset
-          url={assetUrl}
-          position={[0, -1, 0]}
-          scale={1.2}
-          onLoaded={(model) => console.info("Loaded model", model.name)}
-        />
-      </Suspense>
+      <ModelAssetBoundary
+        url={assetUrl}
+        position={[0, -1, 0]}
+        scale={1.2}
+        onLoaded={(model) => console.info("Loaded model", model.name)}
+      />
     </Canvas>
   );
 }
