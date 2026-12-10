@@ -5,6 +5,8 @@ import type { WorldCanvasProps } from "./types";
 
 export type { WorldCanvasProps, WorldObjectId, WorldObjectSelection } from "./types";
 export { ProximityTrigger } from "./interaction/ProximityTrigger";
+export { aabbFromCenter, containsPoint, intersectsAabb } from "./collision/bounds";
+export type { Aabb, Vec3Tuple } from "./collision/bounds";
 export type { ProximityTriggerProps } from "./interaction/ProximityTrigger";
 export { WorldScene } from "./WorldScene";
 export { ModelAsset, ModelAssetBoundary, preloadModel, ModelLoadingIndicator } from "./loaders";
