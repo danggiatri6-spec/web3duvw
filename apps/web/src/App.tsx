@@ -28,6 +28,7 @@ export default function App() {
   const [worldDetail, setWorldDetail] = useState<WorldDetail | null>(null);
   const [detailState, setDetailState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
   const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [enteredPreview, setEnteredPreview] = useState(false);
 
   useEffect(() => {
     if (!apiBase) return;
@@ -54,6 +55,13 @@ export default function App() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!enteredPreview) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setEnteredPreview(false); };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [enteredPreview]);
 
   useEffect(() => {
     if (!selectedSpace || !apiBase || selectedSpace.id.startsWith("demo-")) {
@@ -128,7 +136,13 @@ export default function App() {
           {filteredSpaces.length === 0 && <p className="empty-state">No public worlds match this search yet.</p>}
         </div>
       </section>
-      {selectedSpace && (
+      {enteredPreview && selectedSpace && (
+        <section className="immersive-preview" role="dialog" aria-modal="true" aria-label={`${selectedSpace.title} world preview`}>
+          <div className="immersive-toolbar"><div><strong>{selectedSpace.title}</strong><span>WORLD PREVIEW · ASSETS NOT CONNECTED</span></div><button type="button" className="filter" onClick={() => setEnteredPreview(false)}>Exit preview ×</button></div>
+          <div className="immersive-canvas"><WorldCanvas /></div>
+        </section>
+      )}
+      {selectedSpace && !enteredPreview && (
         <section className="world-detail" aria-labelledby="world-detail-title" aria-busy={detailState === "loading"}>
           <div className="section-heading">
             <div><p className="eyebrow">WORLD / DETAIL</p><h2 id="world-detail-title">{selectedSpace.title}</h2></div>
@@ -138,7 +152,7 @@ export default function App() {
             <div className={previewExpanded ? "world-detail-preview is-expanded" : "world-detail-preview"}><WorldCanvas /><span>3D SCENE PREVIEW · WORLD ASSET VIEWER NOT CONNECTED</span></div>
             <div className="world-detail-copy">
               <p>{worldDetail?.description ?? selectedSpace.description ?? "No description provided."}</p>
-              <button type="button" className="primary preview-entry" onClick={() => setPreviewExpanded((expanded) => !expanded)} aria-pressed={previewExpanded}>{previewExpanded ? "Exit expanded preview" : "Enter expanded preview"} <span>↗</span></button>
+              <div className="preview-controls"><button type="button" className="primary preview-entry" onClick={() => setPreviewExpanded((expanded) => !expanded)} aria-pressed={previewExpanded}>{previewExpanded ? "Exit expanded preview" : "Expand preview"} <span>↗</span></button><button type="button" className="filter" onClick={() => setEnteredPreview(true)}>Enter world preview</button></div>
               <dl><div><dt>Status</dt><dd>{worldDetail?.status ?? selectedSpace.status}</dd></div><div><dt>Visibility</dt><dd>{worldDetail?.visibility ?? selectedSpace.visibility}</dd></div><div><dt>Creator</dt><dd>{worldDetail?.creatorId ?? "Creator profile unavailable"}</dd></div></dl>
               {detailState === "loading" && <p role="status">Loading world details…</p>}
               {detailState === "error" && <p role="status">Could not retrieve additional world details. Showing catalogue information.</p>}
