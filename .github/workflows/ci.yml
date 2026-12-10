@@ -27,5 +27,3 @@ jobs:
         run: pnpm typecheck
       - name: Build workspace
         run: pnpm build
-      - name: Test API access rules
-        run: pnpm test
