@@ -11,12 +11,22 @@ be accepted as writable public profile fields.
 
 `upload_pending → processing → ready` or `rejected`.
 
-- Uploads use short-lived signed URLs issued by the API after authorization.
-- The API verifies ownership, size and allowed media type before issuing a URL.
-- Processing workers inspect file signatures, scan for malware, and generate
-  optimized derivatives and thumbnails.
-- A client-supplied MIME type or file extension is not proof of file contents.
-- Keep original files private until processing and moderation checks complete.
+1. The API authorizes the creator and creates a pending asset record.
+2. A short-lived signed upload URL is scoped to one generated storage key.
+3. The browser uploads directly to private object storage.
+4. A completion endpoint queues inspection; it does not mark the asset ready.
+5. Workers inspect file signatures, scan for malware, enforce parser resource
+   limits and generate optimized derivatives and thumbnails.
+6. A separate moderation decision controls whether the asset can be published.
+
+Client-provided MIME types and file extensions are hints, not proof of content.
+The worker must compare detected signatures against the configured allowlist.
+Never expose storage credentials or accept a client-chosen bucket/key. Signed
+URLs must expire, be single-purpose where supported, and be excluded from logs.
+
+Asset policy should be configuration-driven by asset kind. Final MIME allowlists,
+file-size limits, polygon/texture/audio budgets and conversion profiles remain
+product and infrastructure decisions; do not silently hard-code them in clients.
 
 ## World listing lifecycle
 
@@ -24,13 +34,14 @@ be accepted as writable public profile fields.
 an owner-initiated archive path to `archived`.
 
 A listing can be public only when its world is publishable and moderation has
-approved the listing. Store moderation decisions separately from creator-
-editable listing metadata. Re-submission after material edits should return
-the listing to review.
+approved the listing. Store moderation decisions as append-only events separate
+from creator-editable listing metadata. Re-submission after material edits
+should return the listing to review. A moderation event records the reviewer,
+subject, decision, reason code and timestamp.
 
 ## Initial product boundary
 
-The first release models creator profiles, asset metadata and listings. It
-does not include payments, payouts, wallet custody, public file uploads or
-automated content approval. Payment and high-risk content policies require a
-separate compliance review before implementation.
+The current domain model defines profiles, asset metadata, inspection results,
+moderation events and listings. It does not enable public file uploads,
+automated content approval, payments, payouts or wallet custody. Payment and
+high-risk content policies require a separate compliance review.

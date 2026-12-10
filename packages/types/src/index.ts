@@ -58,6 +58,23 @@ export interface CreatorAsset {
   createdAt: string;
 }
 
+export interface CreatorAssetPolicy {
+  kind: CreatorAssetKind;
+  acceptedMimeTypes: string[];
+  maxBytes: number;
+  requiresMalwareScan: boolean;
+  requiresContentReview: boolean;
+}
+
+export interface AssetInspectionResult {
+  assetId: EntityId;
+  detectedMimeType: string;
+  fileSignatureValid: boolean;
+  malwareScan: "pending" | "clean" | "infected" | "error";
+  processingStatus: "pending" | "complete" | "failed";
+  inspectedAt?: string;
+}
+
 export type ListingStatus = "draft" | "in_review" | "published" | "rejected" | "archived";
 
 export interface WorldListing {
@@ -73,4 +90,17 @@ export interface WorldListing {
   moderationNote?: string;
   publishedAt?: string;
   updatedAt: string;
+}
+
+export type ModerationDecision = "approved" | "rejected" | "needs_changes";
+
+export interface CreatorModerationEvent {
+  id: EntityId;
+  subjectType: "creator" | "asset" | "listing" | "world";
+  subjectId: EntityId;
+  reviewerId: EntityId;
+  decision: ModerationDecision;
+  reasonCode: string;
+  note?: string;
+  createdAt: string;
 }
