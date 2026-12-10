@@ -45,3 +45,22 @@ The current domain model defines profiles, asset metadata, inspection results,
 moderation events and listings. It does not enable public file uploads,
 automated content approval, payments, payouts or wallet custody. Payment and
 high-risk content policies require a separate compliance review.
+
+## Allowed listing transitions
+
+| Current state | Allowed next state | Authority |
+|---|---|---|
+| draft | in_review | owning creator |
+| rejected | draft | owning creator, after edits |
+| in_review | published | moderator approval only |
+| in_review | rejected | moderator only |
+| in_review | draft | moderator requests changes |
+| published | archived | owning creator or authorized moderator |
+| archived | draft | owning creator, if policy permits |
+
+The API must reject all other transitions, including creator attempts to set
+`published`, `in_review`, moderation outcomes or publication timestamps
+through a generic update endpoint. A state transition and its moderation event
+must be committed atomically. Every transition records actor, timestamp,
+previous state, next state and a reason code. Published marketplace queries
+must additionally verify that the linked world remains public and published.
