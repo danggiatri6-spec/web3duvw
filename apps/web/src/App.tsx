@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { WorldCanvas } from "@world/3d-engine";
 import type { WorldSummary } from "@world/types";
 
@@ -29,6 +29,8 @@ export default function App() {
   const [detailState, setDetailState] = useState<"idle" | "loading" | "loaded" | "error">("idle");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [enteredPreview, setEnteredPreview] = useState(false);
+  const immersiveDialogRef = useRef<HTMLElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!apiBase) return;
@@ -58,9 +60,14 @@ export default function App() {
 
   useEffect(() => {
     if (!enteredPreview) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    immersiveDialogRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setEnteredPreview(false); };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [enteredPreview]);
 
   useEffect(() => {
@@ -137,7 +144,7 @@ export default function App() {
         </div>
       </section>
       {enteredPreview && selectedSpace && (
-        <section className="immersive-preview" role="dialog" aria-modal="true" aria-label={`${selectedSpace.title} world preview`}>
+        <section ref={immersiveDialogRef} tabIndex={-1} className="immersive-preview" role="dialog" aria-modal="true" aria-label={`${selectedSpace.title} world preview`}>
           <div className="immersive-toolbar"><div><strong>{selectedSpace.title}</strong><span>WORLD PREVIEW · ASSETS NOT CONNECTED</span></div><button type="button" className="filter" onClick={() => setEnteredPreview(false)}>Exit preview ×</button></div>
           <div className="immersive-canvas"><WorldCanvas /></div>
         </section>
