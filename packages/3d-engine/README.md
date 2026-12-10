@@ -22,11 +22,9 @@ error boundaries. For a ready-made loading and recovery experience, use
 The retry action clears the failed URL from drei's GLTF cache before remounting.
 
 ```tsx
-import { Suspense } from "react";
+import { Canvas } from "@react-three/fiber";
 import {
-  ModelAsset,
   ModelAssetBoundary,
-  ModelLoadingIndicator,
   preloadModel,
 } from "@world/3d-engine";
 
@@ -51,8 +49,10 @@ function AssetPreview() {
 - Each mounted instance clones the cached scene graph, allowing an asset URL
   to be reused in multiple places.
 - Use `preloadModel(url)` to warm the loader cache before a scene is shown.
-- Loading errors are thrown by `useGLTF`; provide a host-level React error
-  boundary for a recovery UI. The loader does not silently swallow failures.
+- `ModelAssetBoundary` catches model load/render errors inside the Canvas and
+  offers a retry action that clears the failed URL from drei's cache.
+- `ModelAsset` remains available when the host wants to provide its own
+  Suspense and error-boundary behavior.
 - The progress indicator reflects drei's shared loader progress, not only one
   model instance. Provide a fallback of your choice if you prefer custom UI.
 
@@ -72,8 +72,8 @@ function AssetPreview() {
 
 ## Next engine milestones
 
-1. GLTF/GLB asset loader with progress, failure and cancellation states.
-2. Scene graph and transform model.
-3. Avatar rig and animation controller.
-4. Interaction raycast registry and keyboard navigation.
-5. Quality presets and renderer telemetry.
+1. Scene graph and transform model.
+2. Avatar rig and animation controller.
+3. Interaction raycast registry and keyboard navigation.
+4. Quality presets and renderer telemetry.
+5. Asset cancellation and advanced streaming.
