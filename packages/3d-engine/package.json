@@ -1,0 +1,10 @@
+{
+  "name": "@world/3d-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": { "@react-three/drei": "^9.120.8", "@react-three/fiber": "^8.17.10", "react": "^18.3.1", "three": "^0.172.0" },
+  "devDependencies": { "@types/react": "^18.3.12", "@types/three": "^0.172.0", "typescript": "^5.7.2" },
+  "scripts": { "build": "tsc --noEmit", "typecheck": "tsc --noEmit" }
+}
