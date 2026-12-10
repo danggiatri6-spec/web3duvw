@@ -1,6 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { BadRequestException, Controller, Get, Param, Query } from "@nestjs/common";
 import { WorldsService } from "./worlds.service";
-import { CreateWorldDto } from "./create-world.dto";
 
 @Controller("worlds")
 export class WorldsController {
@@ -11,16 +10,11 @@ export class WorldsController {
     if (visibility && !["private", "unlisted", "public"].includes(visibility)) {
       throw new BadRequestException("visibility must be private, unlisted, or public");
     }
-    return { data: this.worlds.list(visibility as "private" | "unlisted" | "public" | undefined) };
+    return this.worlds.list(visibility as "private" | "unlisted" | "public" | undefined).then((data) => ({ data }));
   }
 
   @Get(":id")
   get(@Param("id") id: string) {
     return this.worlds.get(id);
-  }
-
-  @Post()
-  create(@Body() input: CreateWorldDto) {
-    return this.worlds.create(input);
   }
 }

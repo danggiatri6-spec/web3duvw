@@ -4,9 +4,8 @@ All routes are mounted below `/api/v1`.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/worlds` | List up to 50 published worlds; optional visibility filter |
-| GET | `/worlds/:id` | Read a world by UUID |
-| POST | `/worlds` | Create a draft world |
+| GET | `/worlds` | List up to 50 published public worlds |
+| GET | `/worlds/:id` | Read a published public world by UUID |
 
 The API persists world records in PostgreSQL through Prisma. Apply the checked-in
 migration with `pnpm --filter @world/api db:deploy`; generate the client with
@@ -14,8 +13,9 @@ migration with `pnpm --filter @world/api db:deploy`; generate the client with
 `WEB_ORIGINS` in the API environment. Local PostgreSQL is defined in
 `infrastructure/docker-compose.yml`.
 
-The create DTO validates title, caller-supplied creator ID, description and
-visibility. This is not yet safe for public writes: creatorId is not bound to
-an authenticated identity, ownership checks and authentication are absent,
-and rate limiting/audit logging still need implementation. Do not expose POST
-to untrusted users until those controls exist.
+Unauthenticated reads are strictly limited to records with both
+`visibility=public` and `status=published`. Private and unlisted worlds are
+never returned by the discovery endpoints. World creation is intentionally not
+exposed until authentication, creator identity binding, ownership checks,
+rate limiting and audit logging are implemented. Do not add public write routes
+that trust a caller-supplied creatorId.
