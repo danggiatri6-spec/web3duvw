@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   dependency-review:
+    # Enable this job after turning on the repository Dependency graph and
+    # setting the DEPENDENCY_GRAPH_ENABLED repository variable to "true".
+    if: ${{ vars.DEPENDENCY_GRAPH_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
