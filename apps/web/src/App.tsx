@@ -115,6 +115,7 @@ export default function App() {
           </div>
         </div>
         {apiState === "error" && <p className="api-notice" role="status">Could not load live worlds. Check VITE_API_BASE_URL and the API service.</p>}
+        <p className="muted" role="status">{filteredSpaces.length} {filteredSpaces.length === 1 ? "world" : "worlds"} shown</p>
         <div className="space-grid" aria-live="polite">
           {filteredSpaces.map((space, index) => (
             <button className="space-card space-card-button" type="button" key={space.id} onClick={() => setSelectedSpace(space)} aria-label={`View ${space.title}`}>
