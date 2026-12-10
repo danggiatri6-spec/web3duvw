@@ -67,8 +67,8 @@ function CreatorWorld() {
   three-axis tuple.
 - `visible: false` hides the node and its descendants without removing them.
 - Asset nodes use the built-in loading indicator and retryable error boundary.
-- Selection callbacks bubble from rendered descendants to their owning graph
-  node; use stable, unique IDs for editor operations.
+- Clicked assets report the nearest owning node; child handlers stop propagation,
+  so selecting a child does not also select its parent. Use stable, unique IDs.
 - This first version is a runtime scene description, not yet a persisted editor
   document or an undo/redo system.
 
