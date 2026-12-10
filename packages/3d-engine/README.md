@@ -7,16 +7,22 @@ Reusable React Three Fiber scene runtime for desktop-first WORLD spaces.
 ```tsx
 import { WorldCanvas, AvatarController } from "@world/3d-engine";
 
-<WorldCanvas>
-  <AvatarController url="/assets/character.glb" />
+<WorldCanvas controls={false}>
+  <AvatarController
+    url="/assets/character.glb"
+    cameraFollow
+    movementBounds={{ minX: -8, maxX: 8, minZ: -8, maxZ: 8 }}
+  />
 </WorldCanvas>;
 ```
 
-WASD or arrow keys move the avatar; Shift selects the run state. Movement is
-frame-delta based and normalized diagonally. The controller listens only while
-enabled and clears pressed keys on blur/unmount. It is a lightweight kinematic
-controller, not a collision or physics system. Movement bounds, camera-relative
-input, touch controls and network synchronization are future work.
+WASD or arrow keys move; Shift runs. Diagonal movement is normalized and
+frame-delta based. Optional camera follow uses a smoothed offset; disable
+OrbitControls when camera follow owns the camera. Optional rectangular movement
+bounds clamp the avatar's X/Z position. These bounds are not collision physics
+and do not account for obstacles, slopes or model dimensions. Input listeners
+are removed on unmount/disable and pressed keys clear on window blur. Animation
+state updates only when the state changes.
 
 The Avatar component loads a skinned GLTF/GLB model and plays matching named
 clips when available: idle/stand/standing, walk/walking, and run/running/jog.
