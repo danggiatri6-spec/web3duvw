@@ -37,3 +37,17 @@ Only an authorized moderator can create a decision. Creator APIs may read the la
 The authenticated principal determines creator identity. Never accept creatorId, verification status, moderation status, storage keys, publication timestamps, or payout state as authoritative client input. Every read and write of a creator-owned asset or listing must include an ownership check. Admin and moderator actions use separate roles and audit records.
 
 These routes remain proposals. They must not be exposed until authentication, authorization, persistence, audit logging, quotas and asset inspection are implemented and tested. Payments, payouts and wallet custody are out of scope.
+
+## Implementation acceptance checklist
+
+Before any creator write route is enabled, its pull request must demonstrate all of the following:
+
+- [ ] The session/token is validated server-side and the creator ID is read only from the authenticated principal.
+- [ ] DTO validation rejects unknown or privileged fields, including `creatorId`, `role`, `verified`, `moderationStatus`, `storageKey`, `publishedAt` and payout fields.
+- [ ] Ownership is checked in the same service operation that reads or mutates the target record; an ID supplied by a caller is never proof of ownership.
+- [ ] Cross-creator access tests cover both read and write attempts and return a non-enumerating not-found response where appropriate.
+- [ ] Moderator actions require a distinct server-side role and append an immutable audit event.
+- [ ] Upload intents are short-lived, size/type constrained, scoped to one creator, and followed by malware/content inspection before publication.
+- [ ] Rate limits, abuse reporting, retention rules and operational audit logging are documented and tested.
+
+A green typecheck or DTO test alone does not satisfy this checklist. Routes remain disabled until the complete authorization and persistence path is reviewed.
